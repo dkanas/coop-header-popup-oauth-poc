@@ -1,0 +1,62 @@
+<html>
+  <head>
+    <title>My page</title>
+  </head>
+  <body>
+    <h1>This is my page</h1>
+    <button id="openPopup">Click to log in</button>
+    <span id="loggedInMessage"></span>
+    <script>
+      const IDP_PAGE = "https://idp-service:8080";
+      const REDIRECT_URI = "https://my-page:8080/oauth/callback";
+      let channel;
+
+      function createChannelAndListen(state) {
+        // first, let's close the old channel if it's open:
+        if (channel) {
+          channel.close();
+        }
+        // we create a new broadcast channel
+        channel = new BroadcastChannel(`oauth:${state}`);
+
+        // we don't judge, we listen
+        channel.onmessage = (event) => {
+          if (event.data.token) {
+            setMessage(`Login successful! Token: ${event.data.token}`);
+            channel.close();
+          }
+        };
+      }
+
+      function buildUrlAndOpenPopup(state) {
+        // we build the URL for the popup
+        const popupUrl = new URL(IDP_PAGE);
+        popupUrl.search = new URLSearchParams({
+          state,
+          redirect_uri: REDIRECT_URI,
+        });
+
+        // return handle to popup window
+        return window.open(popupUrl, "popup", "width=600,height=400");
+      }
+
+      function handleClick() {
+        // We create a random UUID, that will (or should be) passed through the OAuth flow
+        // Warning: this API is only available in HTTPS contexts!
+        const state = crypto.randomUUID();
+
+        createChannelAndListen(state);
+        buildUrlAndOpenPopup(state);
+      }
+
+      function setMessage(message) {
+        const loggedInMessage = document.getElementById("loggedInMessage");
+        loggedInMessage.innerHTML = message;
+      }
+
+      document
+        .getElementById("openPopup")
+        .addEventListener("click", handleClick);
+    </script>
+  </body>
+</html>

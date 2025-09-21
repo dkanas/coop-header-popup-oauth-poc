@@ -1,0 +1,23 @@
+<html>
+  <head>
+    <title>OAuth callback page</title>
+  </head>
+  <body>
+    <h1>OAuth callback page</h1>
+    <script>
+      const paramsIterator = new URLSearchParams(window.location.search);
+      const params = Object.fromEntries(paramsIterator);
+
+      // we create a broadcast channel with the same name, as the one in `my-page/public/index.html`
+      const channel = new BroadcastChannel(`oauth:${params.state}`);
+      // we send a message to the channel with the URL params
+      channel.postMessage(params);
+
+      // let's wait a bit to ensure the message is sent
+      setTimeout(() => {
+        channel.close();
+        window.close();
+      }, 100);
+    </script>
+  </body>
+</html>

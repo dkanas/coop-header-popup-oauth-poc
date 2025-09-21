@@ -1,0 +1,11 @@
+services:
+  nginx:
+    image: "nginx:latest"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./my-page/public:/var/www/html/my-page:ro
+      - ./my-page/priv:/etc/nginx/my-page:ro
+      - ./idp-service/public:/var/www/html/idp-service:ro
+      - ./idp-service/priv:/etc/nginx/idp-service:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro

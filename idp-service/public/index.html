@@ -1,0 +1,24 @@
+<html>
+  <head>
+    <title>IdP Service</title>
+  </head>
+  <body>
+    <h1>This is the IdP service</h1>
+    <button id="login">Click to log in</button>
+    <script>
+      function handleClick() {
+        const params = new URLSearchParams(location.search);
+        const { state, redirect_uri } = Object.fromEntries(params);
+        const url = new URL(redirect_uri);
+        url.search = new URLSearchParams({
+          state,
+          token: crypto.randomUUID(),
+        });
+
+        window.location.replace(url);
+      }
+
+      document.getElementById("login").addEventListener("click", handleClick);
+    </script>
+  </body>
+</html>
