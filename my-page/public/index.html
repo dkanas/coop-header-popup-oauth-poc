@@ -37,7 +37,18 @@
         });
 
         // return handle to popup window
-        return window.open(popupUrl, "popup", "width=600,height=400");
+        const popup = window.open(popupUrl, "popup", "width=600,height=400");
+
+        const iid = setInterval(() => {
+          if (popup.location.toString().includes("https://my-page")) {
+            const paramsIter = new URLSearchParams(popup.location);
+            const token = paramsIter.get("token");
+            console.log("Token:", token);
+          }
+          if (popup.closed) clearInterval(iid);
+        }, 500);
+
+        return popup;
       }
 
       function handleClick() {
