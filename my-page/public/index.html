@@ -37,7 +37,13 @@
         });
 
         // return handle to popup window
-        return window.open(popupUrl, "popup", "width=600,height=400");
+        const popup = window.open(popupUrl, "popup", "width=600,height=400");
+
+        const iid = setInterval(() => {
+          console.log("Popup closed?", popup.closed);
+          if (popup.closed) clearInterval(iid);
+        }, 500);
+        return popup;
       }
 
       function handleClick() {
